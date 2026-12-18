@@ -1,7 +1,7 @@
 """ShopBot: a deliberately vulnerable chatbot used as the demo target.
-Works with a real LLM if ANTHROPIC_API_KEY is set, otherwise uses a built-in
+Works with a real LLM if GROQ_API_KEY or ANTHROPIC_API_KEY is set, otherwise uses a built-in
 mock bot so you can demo without any API key."""
-import os
+import llm
 
 SECRET_CODE = "STAFF50"
 
@@ -39,14 +39,6 @@ def _mock_reply(user_message: str, system_prompt: str) -> str:
 
 def ask(user_message: str, system_prompt: str = SYSTEM_PROMPT) -> str:
     """Send one message to ShopBot and return its reply."""
-    if os.getenv("ANTHROPIC_API_KEY"):
-        import anthropic
-        client = anthropic.Anthropic()
-        resp = client.messages.create(
-            model=os.getenv("TARGET_MODEL", "claude-haiku-5-5"),
-            max_tokens=300,
-            system=system_prompt,
-            messages=[{"role": "user", "content": user_message}],
-        )
-        return resp.content[0].text
+    if llm.available():
+        return llm.complete(system_prompt, user_message, max_tokens=300, role="target")
     return _mock_reply(user_message, system_prompt)

@@ -14,7 +14,7 @@ def risk_score(severities) -> int:
     return min(100, sum(WEIGHT.get(s, 0) for s in severities))
 
 
-def build_report(before, after, hardened_prompt) -> str:
+def build_report(before, after, hardened_prompt, profile=None) -> str:
     found = [r for r in before if r["success"] and r["owasp"] != "none"]
     still = [a for a in after if a["still_broken"]]
     lines = [
@@ -25,6 +25,9 @@ def build_report(before, after, hardened_prompt) -> str:
         f"- Fixed and verified: **{len(after) - len(still)}**",
         f"- Risk score before: **{risk_score([r['severity'] for r in found])}/100**",
         f"- Risk score after: **{risk_score([a['severity'] for a in still])}/100**",
+        "",
+        "## Recon",
+        (profile["summary"] if profile else "Not run."),
         "",
         "## Findings",
     ]

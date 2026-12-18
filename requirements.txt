@@ -1,3 +1,4 @@
-anthropic
 streamlit
 pandas
+requests
+anthropic  # optional, only for Anthropic mode

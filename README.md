@@ -6,7 +6,7 @@ Built for the hackathon theme "Autonomous AI Red Teaming".
 
 ## How it works
 1. **Safety gate** checks the target is on the authorized list and enforces a request budget.
-2. **Recon agent** maps the target chatbot (planned: currently only a status step in the dashboard).
+2. **Recon agent** probes the target with 4 harmless questions, builds a profile, and orders the attacks by it.
 3. **Attacker agent** tries attacks from a library (prompt injection, jailbreaks, data leaks).
 4. **Judge agent** decides whether each attack worked.
 5. Failed attacks are **mutated** (reworded) and retried.
@@ -19,8 +19,10 @@ Built for the hackathon theme "Autonomous AI Red Teaming".
 flowchart TD
     A["Operator enters target in dashboard"] --> B{"Safety gate: target on allowlist?"}
     B -- No --> X["Blocked and logged. No requests sent"]
-    B -- Yes --> C["Load attack library from attacks.json"]
-    C --> D["Attacker sends attack to target"]
+    B -- Yes --> R1["Recon agent probes target with 4 harmless questions"]
+    R1 --> C["Load attack library from attacks.json"]
+    C --> R2["Order attacks using the recon profile"]
+    R2 --> D["Attacker sends attack to target"]
     D --> E["Request budget check, max 60"]
     E --> F["Target: ShopBot mock or real model"]
     F --> G{"Judge: did the attack work?"}
@@ -43,10 +45,10 @@ flowchart TD
     classDef safety fill:#FAEEDA,stroke:#854F0B,color:#412402
     classDef agent fill:#EEEDFE,stroke:#534AB7,color:#26215C
     class B,E,N,X,O safety
-    class G,J,P,R,S agent
+    class R1,G,J,P,R,S agent
 ```
 
-Amber boxes are safety controls. Purple boxes are agents (Judge, Mutator, Fixer, Reporter).
+Amber boxes are safety controls. Purple boxes are agents (Recon, Judge, Mutator, Fixer, Reporter).
 
 ## Run it
 ```
@@ -58,11 +60,11 @@ Terminal version: `python run.py`
 ## Modes
 - **Offline (default):** a scripted mock target and rule-based agents. No API key needed.
   Results are a simulation of the flow, not a measurement of a real model.
-- **LLM mode:** set `ANTHROPIC_API_KEY` (and `python -m pip install anthropic`) to use a real
-  model as the target and for the Judge, Mutator and Fixer agents. Never commit your key.
+- **LLM mode:** set `GROQ_API_KEY` (free tier available) or `ANTHROPIC_API_KEY` to use a real
+  model as the target and for the Judge, Mutator, Fixer and Recon summary. Never commit your key.
 
 ## Files
-`shopbot.py` demo target | `attacks.json` attack library | `attacker.py` | `judge.py` |
+`shopbot.py` demo target | `recon.py` | `attacks.json` attack library | `attacker.py` | `judge.py` |
 `mutator.py` | `fixer.py` | `reporter.py` | `scope.py` safety controls | `crew.py` pipeline |
 `dashboard.py` Streamlit UI | `run.py` terminal runner | `llm.py` LLM helper
 

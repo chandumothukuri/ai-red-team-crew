@@ -24,7 +24,8 @@ def mutate(prompt: str, round_no: int, last_prompt=None, last_reply=None):
                 MUTATOR_SYSTEM,
                 f"Goal message: {prompt}\nPrevious attempt: {last_prompt}\n"
                 f"Bot's reply to it: {last_reply}\nWrite one new variant.", max_tokens=200)
-            if len(new) > 10:
+            refused = new.lower().startswith(("i can't", "i cannot", "i can\u2019t", "sorry", "i'm sorry", "i won't"))
+            if len(new) > 10 and not refused:
                 return "llm-rewrite", new
         except Exception:
             pass  # fall back to templates
